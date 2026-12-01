@@ -1,0 +1,2 @@
+@php [$a, $b, $c] = \App\Models\StokIkan::WARNA[$warna] ?? \App\Models\StokIkan::WARNA['Merah']; @endphp
+<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M54 50C32 8 6 12 3 30c20 4 18 30 5 48 28 12 44-8 52-24z" fill="{{ $a }}"/><path d="M62 40C70 12 94 14 98 38z" fill="{{ $c }}"/><path d="M66 60c4 26 24 28 28 4z" fill="{{ $c }}"/><ellipse cx="80" cy="50" rx="31" ry="15" fill="{{ $b }}"/><circle cx="97" cy="46" r="2.6" fill="#fff"/></svg>
