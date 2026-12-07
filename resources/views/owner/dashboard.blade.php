@@ -12,6 +12,9 @@
   <div><b>{{ $ringkas['stok'] }}</b><span>Stok peternak</span></div>
   <div><b>{{ $ringkas['listing'] }}</b><span>Listing aktif</span></div>
   <div><b>{{ $ringkas['pesanan'] }}</b><span>Pesanan</span></div>
+  <div><b>{{ $ringkas['klaim'] }}</b><span>Klaim terbuka</span></div>
+  <div><b>Rp {{ number_format($ringkas['omzet'], 0, ',', '.') }}</b><span>Omzet (pesanan selesai)</span></div>
+  <div><b>Rp {{ number_format($ringkas['komisi'], 0, ',', '.') }}</b><span>Komisi 10%</span></div>
 </div>
 
 <div class="box">

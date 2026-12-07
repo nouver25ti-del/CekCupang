@@ -3,6 +3,7 @@
 @section('content')
 <div class="head"><div><h1>Toko saya</h1><p>Ringkasan listing dan stok yang bisa diambil.</p></div><a class="btn primary" href="{{ route('penjual.listing.create') }}">+ Tambah listing</a></div>
 <div class="stats">
+  <div><b>{{ $ringkas['perlu'] }}</b><span>Pesanan diproses</span></div>
   <div><b>{{ $ringkas['listing'] }}</b><span>Listing aktif</span></div>
   <div><b>{{ $ringkas['jumlah'] }}</b><span>Ikan dijual</span></div>
   <div><b>{{ $ringkas['tersedia'] }}</b><span>Stok peternak tersedia</span></div>

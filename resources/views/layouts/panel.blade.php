@@ -1,11 +1,17 @@
 @php
   $u = auth()->user();
   $menu = match ($u->role) {
-    'owner'    => [['Dashboard', 'owner.dashboard', 'owner.dashboard'], ['Pengguna', 'owner.pengguna.index', 'owner.pengguna.*']],
+    'owner'    => [['Dashboard', 'owner.dashboard', 'owner.dashboard'], ['Pengguna', 'owner.pengguna.index', 'owner.pengguna.*'], ['Pesanan', 'owner.pesanan.index', 'owner.pesanan.*']],
     'peternak' => [['Dashboard', 'peternak.dashboard', 'peternak.dashboard'], ['Stok ikan', 'peternak.stok.index', 'peternak.stok.*']],
-    'penjual'  => [['Dashboard', 'penjual.dashboard', 'penjual.dashboard'], ['Listing ikan', 'penjual.listing.index', 'penjual.listing.*']],
+    'penjual'  => [['Dashboard', 'penjual.dashboard', 'penjual.dashboard'], ['Listing ikan', 'penjual.listing.index', 'penjual.listing.*'], ['Pesanan masuk', 'penjual.pesanan.index', 'penjual.pesanan.*']],
   };
-  $menunggu = $u->isOwner() ? \App\Models\User::where('status', 'menunggu')->count() : 0;
+  $badge = [];
+  if ($u->isOwner()) {
+    $badge['owner.pengguna.index'] = \App\Models\User::where('status', 'menunggu')->count();
+    $badge['owner.pesanan.index'] = \App\Models\Pesanan::where('status', 'klaim')->count();
+  } elseif ($u->role === 'penjual') {
+    $badge['penjual.pesanan.index'] = \App\Models\Pesanan::where('penjual_id', $u->id)->whereIn('status', ['menunggu_bayar', 'dibayar', 'dikemas'])->count();
+  }
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -34,7 +40,7 @@
     @foreach ($menu as [$label, $rute, $pola])
       <a href="{{ route($rute) }}" @if (request()->routeIs($pola)) aria-current="page" @endif>
         {{ $label }}
-        @if ($rute === 'owner.pengguna.index' && $menunggu > 0)<span class="n">{{ $menunggu }}</span>@endif
+        @if (($badge[$rute] ?? 0) > 0)<span class="n">{{ $badge[$rute] }}</span>@endif
       </a>
     @endforeach
   </aside>

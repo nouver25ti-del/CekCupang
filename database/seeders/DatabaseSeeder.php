@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             StokIkanSeeder::class,
             ListingSeeder::class,
+            PesananSeeder::class,
         ]);
     }
 }
