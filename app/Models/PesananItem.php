@@ -6,7 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class PesananItem extends Model
 {
-    protected $fillable = ['listing_id', 'nama', 'harga', 'jumlah'];
+    protected $fillable = ['ikan_id', 'nama', 'harga', 'jumlah'];
 
     public function pesanan() { return $this->belongsTo(Pesanan::class); }
+    public function ikan() { return $this->belongsTo(Ikan::class); }
 }

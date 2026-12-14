@@ -1,4 +1,4 @@
-{{-- Rincian pesanan (dipakai pelanggan, penjual, dan owner). Butuh $pesanan dengan items. --}}
+{{-- Rincian pesanan (dipakai pelanggan, admin, dan owner). Butuh $pesanan dengan items. --}}
 <div class="box">
   <h3>Rincian</h3>
   @foreach ($pesanan->items as $it)

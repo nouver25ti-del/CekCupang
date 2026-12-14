@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
-    /* ---------- Pelanggan ---------- */
+    /* ---------- Login satu pintu (semua peran) ---------- */
 
     public function showLogin()
     {
@@ -20,7 +20,7 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        return $this->masuk($request, [User::ROLE_CUSTOMER], 'Akun staf masuk lewat halaman login staf.');
+        return $this->masuk($request);
     }
 
     public function showRegister()
@@ -34,7 +34,6 @@ class AuthController extends Controller
             'name'     => ['required', 'max:100'],
             'email'    => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'min:8', 'confirmed'],
-            'sebagai'  => ['required', Rule::in([User::ROLE_CUSTOMER, User::ROLE_PENJUAL, User::ROLE_PETERNAK])],
         ], [
             'name.required'      => 'Isi nama lengkap.',
             'email.required'     => 'Isi email.',
@@ -45,17 +44,11 @@ class AuthController extends Controller
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
-        // Peran hanya dari daftar putih di atas. Owner TIDAK bisa didaftarkan lewat form (dibuat via seeder).
+        // Pendaftaran publik HANYA untuk pelanggan. Akun admin dan owner dibuat oleh owner.
         $user = new User(collect($data)->only(['name', 'email', 'password'])->all());
-        $user->role = $data['sebagai'];
-        $user->status = $data['sebagai'] === User::ROLE_CUSTOMER ? User::STATUS_AKTIF : User::STATUS_MENUNGGU;
+        $user->role = User::ROLE_CUSTOMER;
+        $user->status = User::STATUS_AKTIF;
         $user->save();
-
-        // Penjual dan peternak menunggu verifikasi owner.
-        if ($user->status === User::STATUS_MENUNGGU) {
-            return redirect()->route('staff.login')
-                ->with('status', 'Pendaftaran diterima. Akun Anda akan aktif setelah diverifikasi owner.');
-        }
 
         Auth::login($user);
         $request->session()->regenerate();
@@ -63,34 +56,24 @@ class AuthController extends Controller
         return redirect()->route('katalog.index')->with('status', 'Akun berhasil dibuat. Selamat berbelanja!');
     }
 
-    /* ---------- Staf (owner, penjual, peternak) ---------- */
-
-    public function showStaffLogin()
-    {
-        return view('auth.staff-login');
-    }
-
-    public function staffLogin(Request $request)
-    {
-        return $this->masuk($request, User::ROLES_STAF, 'Akun pelanggan masuk lewat halaman login pelanggan.');
-    }
-
     /* ---------- Keluar ---------- */
 
     public function logout(Request $request)
     {
-        $staf = in_array($request->user()?->role, User::ROLES_STAF, true);
-
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect($staf ? route('staff.login') : route('katalog.index'));
+        return redirect()->route('katalog.index');
     }
 
     /* ---------- Proses login bersama ---------- */
 
-    private function masuk(Request $request, array $perans, string $pesanSalahHalaman)
+    /**
+     * Satu proses login untuk semua peran. Tujuan setelah masuk ditentukan oleh peran akun
+     * (owner dan admin ke panelnya, customer ke toko), jadi pembedanya hanya email.
+     */
+    private function masuk(Request $request)
     {
         $cred = $request->validate([
             'email'    => ['required', 'email'],
@@ -120,9 +103,7 @@ class AuthController extends Controller
         $user = Auth::user();
         $pesan = null;
 
-        if (! in_array($user->role, $perans, true)) {
-            $pesan = $pesanSalahHalaman;
-        } elseif ($user->status === User::STATUS_MENUNGGU) {
+        if ($user->status === User::STATUS_MENUNGGU) {
             $pesan = 'Akun Anda masih menunggu verifikasi owner.';
         } elseif ($user->status === User::STATUS_BLOKIR) {
             $pesan = 'Akun Anda diblokir. Hubungi owner.';
@@ -139,6 +120,9 @@ class AuthController extends Controller
         RateLimiter::clear($kunci);
         $request->session()->regenerate();
 
-        return redirect()->intended($user->homeUrl());
+        // Staf selalu diarahkan ke panelnya; pelanggan boleh kembali ke halaman yang tadi dituju.
+        return $user->role === User::ROLE_CUSTOMER
+            ? redirect()->intended($user->homeUrl())
+            : redirect($user->homeUrl());
     }
 }

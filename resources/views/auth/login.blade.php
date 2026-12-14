@@ -6,7 +6,7 @@
 <main class="formpage">
   <a class="authlogo" href="{{ route('katalog.index') }}">@include('partials.logo')</a>
   <h1>Masuk</h1>
-  <p class="hint">Masuk untuk memasukkan ikan ke keranjang.</p>
+  <p class="hint">Masuk dengan email dan kata sandi akun Anda.</p>
 
   <form method="POST" action="{{ route('login') }}">
     @csrf
@@ -23,6 +23,5 @@
   </form>
 
   <p class="authlinks">Belum punya akun? <a href="{{ route('register') }}">Daftar</a></p>
-  <p class="authlinks">Owner, penjual, atau peternak? <a href="{{ route('staff.login') }}">Login staf</a></p>
 </main>
 @endsection

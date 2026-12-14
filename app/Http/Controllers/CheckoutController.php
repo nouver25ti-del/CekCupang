@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Listing;
+use App\Models\Ikan;
 use App\Models\Pesanan;
 use App\Services\Keranjang;
 use Illuminate\Http\Request;
@@ -21,7 +21,7 @@ class CheckoutController extends Controller
             return redirect()->route('keranjang.index')->with('status', 'Keranjang masih kosong.');
         }
 
-        $grup = $baris->groupBy(fn ($b) => $b['listing']->penjual_id);
+        $grup = $baris->groupBy(fn ($b) => $b['ikan']->admin_id);
 
         return view('checkout.index', compact('baris', 'grup'));
     }
@@ -47,23 +47,23 @@ class CheckoutController extends Controller
                 throw ValidationException::withMessages(['alamat' => 'Keranjang kosong.']);
             }
 
-            // Kunci baris listing supaya dua pembeli tidak membeli stok yang sama.
-            $listings = Listing::with('stokIkan')->whereIn('id', array_keys($cart))->lockForUpdate()->get()->keyBy('id');
+            // Kunci baris ikan supaya dua pembeli tidak membeli stok yang sama.
+            $ikans = Ikan::whereIn('id', array_keys($cart))->lockForUpdate()->get()->keyBy('id');
 
             $grup = [];
             foreach ($cart as $id => $qty) {
-                $l = $listings->get($id);
+                $i = $ikans->get($id);
 
-                if (! $l || ! $l->aktif || $l->jumlah < $qty) {
-                    throw ValidationException::withMessages(['alamat' => 'Stok '.($l?->stokIkan->nama ?? 'ikan').' tidak cukup. Perbarui keranjang.']);
+                if (! $i || ! $i->aktif || $i->stok < $qty) {
+                    throw ValidationException::withMessages(['alamat' => 'Stok '.($i?->nama ?? 'ikan').' tidak cukup. Perbarui keranjang.']);
                 }
-                $grup[$l->penjual_id][] = [$l, (int) $qty];
+                $grup[$i->admin_id][] = [$i, (int) $qty];
             }
 
             $ongkir = Pesanan::KURIR[$data['kurir']];
 
-            foreach ($grup as $penjualId => $baris) {
-                $subtotal = array_sum(array_map(fn ($b) => $b[0]->harga_jual * $b[1], $baris));
+            foreach ($grup as $adminId => $baris) {
+                $subtotal = array_sum(array_map(fn ($b) => $b[0]->harga * $b[1], $baris));
 
                 do {
                     $kode = 'CC-'.strtoupper(Str::random(6));
@@ -74,12 +74,12 @@ class CheckoutController extends Controller
                     'status' => 'menunggu_bayar', 'alamat' => $data['alamat'], 'kurir' => $data['kurir'],
                 ]);
                 $pesanan->customer_id = $user->id;
-                $pesanan->penjual_id = $penjualId;
+                $pesanan->penjual_id = $adminId; // kolom lama; isinya admin yang menjual
                 $pesanan->save();
 
-                foreach ($baris as [$l, $qty]) {
-                    $pesanan->items()->create(['listing_id' => $l->id, 'nama' => $l->stokIkan->nama, 'harga' => $l->harga_jual, 'jumlah' => $qty]);
-                    $l->decrement('jumlah', $qty);
+                foreach ($baris as [$i, $qty]) {
+                    $pesanan->items()->create(['ikan_id' => $i->id, 'nama' => $i->nama, 'harga' => $i->harga, 'jumlah' => $qty]);
+                    $i->decrement('stok', $qty);
                 }
 
                 $dibuat++;
@@ -89,6 +89,6 @@ class CheckoutController extends Controller
         session()->forget('cart');
 
         return redirect()->route('pesanan.index')
-            ->with('status', $dibuat > 1 ? "Dibuat {$dibuat} pesanan (satu per penjual). Silakan bayar masing-masing." : 'Pesanan dibuat. Silakan lakukan pembayaran.');
+            ->with('status', $dibuat > 1 ? "Dibuat {$dibuat} pesanan (satu per admin penjual). Silakan bayar masing-masing." : 'Pesanan dibuat. Silakan lakukan pembayaran.');
     }
 }

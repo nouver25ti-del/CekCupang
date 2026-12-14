@@ -5,20 +5,18 @@
 @section('content')
 @include('partials.topbar', ['aktif' => 'katalog'])
 
-<section class="w hero">
-  <div class="heroart">
-    <div>
-      <span class="eyebrow">Marketplace cupang hias</span>
-      <h1>Cupang pilihan peternak, tiba hidup dan sehat.</h1>
-      <p class="lead">Beli dari penjual terpercaya, ikan langsung dari peternak. Setiap ikan punya grade, umur, dan jaminan sampai selamat.</p>
-      <a class="btn primary" href="#produk">Belanja sekarang</a>
-    </div>
-    <div class="stage"><img src="{{ asset('images/hero-cupang.jpg') }}" alt="Ikan cupang halfmoon warna biru dan merah"></div>
+<section class="hero-full">
+  <img class="hero-foto" src="{{ asset('images/hero-cupang.jpg') }}" alt="Ikan cupang halfmoon warna biru dan merah">
+  <div class="w hero-isi">
+    <span class="eyebrow">Marketplace cupang hias</span>
+    <h1>Cupang pilihan peternak, tiba hidup dan sehat.</h1>
+    <p class="lead">Beli dari toko terpercaya, ikan dirawat langsung oleh admin kami. Setiap ikan punya grade, umur, dan jaminan sampai selamat.</p>
+    <a class="btn primary" href="#produk">Belanja sekarang</a>
   </div>
 </section>
 
 <section class="w" id="produk">
-  <div class="head"><div><h2>Ikan siap kirim</h2><p>Stok diperbarui oleh penjual dan peternak.</p></div></div>
+  <div class="head"><div><h2>Ikan siap kirim</h2><p>Stok diperbarui langsung oleh admin toko.</p></div></div>
 
   <form class="tools" method="GET" action="{{ route('katalog.index') }}#produk">
     @if ($jenis)<input type="hidden" name="jenis" value="{{ $jenis }}">@endif
@@ -28,28 +26,27 @@
 
   <div class="chips">
     <a class="chip" href="{{ route('katalog.index', ['q' => $q ?: null]) }}#produk" @if (! $jenis) aria-current="true" @endif>Semua</a>
-    @foreach (\App\Models\StokIkan::JENIS as $j)
+    @foreach (\App\Models\Ikan::JENIS as $j)
       <a class="chip" href="{{ route('katalog.index', ['jenis' => $j, 'q' => $q ?: null]) }}#produk" @if ($jenis === $j) aria-current="true" @endif>{{ $j }}</a>
     @endforeach
   </div>
 
   <div class="grid">
-    @forelse ($listings as $l)
-      @php $s = $l->stokIkan; @endphp
+    @forelse ($ikans as $i)
       <article class="item">
         <div class="pic">
-          @if ($s->gambar)
-            <img src="{{ asset('uploads/ikan/'.$s->gambar) }}" alt="{{ $s->nama }}" loading="lazy">
+          @if ($i->gambar)
+            <img src="{{ asset('uploads/ikan/'.$i->gambar) }}" alt="{{ $i->nama }}" loading="lazy">
           @else
-            @include('katalog._ikan', ['warna' => $s->warna, 'id' => $l->id])
+            @include('katalog._ikan', ['warna' => $i->warna, 'id' => $i->id])
           @endif
         </div>
-        <h3>{{ $s->nama }}</h3>
-        <div class="meta">{{ $s->jenis }} · {{ $s->warna }} · {{ $s->umur_bulan }} bln · <span class="badge">Grade {{ $s->grade }}</span></div>
-        <div class="meta">Peternak {{ $s->peternak->name }} · Penjual {{ $l->penjual->name }}</div>
-        <div class="price">Rp {{ number_format($l->harga_jual, 0, ',', '.') }}</div>
-        <div class="meta">Sisa {{ $l->jumlah }} ekor</div>
-        <form method="POST" action="{{ route('katalog.beli', $l) }}">@csrf<button class="primary">Tambah ke keranjang</button></form>
+        <h3>{{ $i->nama }}</h3>
+        <div class="meta">{{ $i->jenis }} · {{ $i->warna }} · {{ $i->umur_bulan }} bln · <span class="badge">Grade {{ $i->grade }}</span></div>
+        <div class="meta">Dijual oleh {{ $i->admin->name }}</div>
+        <div class="price">Rp {{ number_format($i->harga, 0, ',', '.') }}</div>
+        <div class="meta">Sisa {{ $i->stok }} ekor</div>
+        <form method="POST" action="{{ route('katalog.beli', $i) }}">@csrf<button class="primary">Tambah ke keranjang</button></form>
       </article>
     @empty
       <p class="empty">Belum ada ikan yang cocok.</p>

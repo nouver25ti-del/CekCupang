@@ -1,0 +1,21 @@
+FOTO JENIS CUPANG (halaman /edukasi)
+
+Taruh foto di folder ini dengan nama persis seperti di bawah. Foto langsung tampil di
+kartu jenis, tanpa mengubah kode. Jenis yang belum punya foto tetap memakai ilustrasi.
+
+  plakat.jpg        Plakat
+  halfmoon.jpg      Halfmoon
+  crowntail.jpg     Crowntail
+  giant.jpg         Giant
+  double-tail.jpg   Double Tail
+
+Format boleh .jpg, .jpeg, .png, atau .webp.
+Ukuran saran: 800 x 600 px (rasio 4:3), maksimal sekitar 300 KB supaya halaman cepat.
+Foto dengan ikan di tengah dan latar polos (gelap) paling cocok dengan desain.
+
+Nama file bebas? Tulis di config/edukasi.php pada jenis yang bersangkutan:
+    'foto'   => 'halfmoon-biru.jpg',          // file di folder ini
+    'kredit' => 'Foto: Nama Fotografer / CC BY 4.0',   // opsional, tampil di pojok foto
+
+Pakai hanya foto milik sendiri atau berlisensi bebas (cek syarat atribusinya).
+Foto stok berwatermark tidak boleh dipakai di situs yang dipublikasikan.

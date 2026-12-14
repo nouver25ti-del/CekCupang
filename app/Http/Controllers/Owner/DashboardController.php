@@ -3,9 +3,8 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Http\Controllers\Controller;
-use App\Models\Listing;
+use App\Models\Ikan;
 use App\Models\Pesanan;
-use App\Models\StokIkan;
 use App\Models\User;
 
 class DashboardController extends Controller
@@ -19,10 +18,9 @@ class DashboardController extends Controller
 
         $ringkas = [
             'pengguna' => User::count(),
-            'penjual'  => User::where('role', User::ROLE_PENJUAL)->count(),
-            'peternak' => User::where('role', User::ROLE_PETERNAK)->count(),
-            'stok'     => (int) StokIkan::sum('stok'),
-            'listing'  => Listing::where('aktif', true)->count(),
+            'admin'    => User::where('role', User::ROLE_ADMIN)->count(),
+            'ikan'     => Ikan::where('aktif', true)->count(),
+            'stok'     => (int) Ikan::sum('stok'),
             'pesanan'  => Pesanan::count(),
             'klaim'    => Pesanan::where('status', 'klaim')->count(),
             'omzet'    => $omzet,

@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 class EnsureRole
 {
     /**
-     * Pakai: ->middleware('role:owner') atau ->middleware('role:penjual,peternak').
+     * Pakai: ->middleware('role:owner') atau ->middleware('role:owner,admin').
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
@@ -26,7 +26,7 @@ class EnsureRole
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('staff.login')
+            return redirect()->route('login')
                 ->withErrors(['email' => 'Akun Anda belum aktif atau diblokir.']);
         }
 

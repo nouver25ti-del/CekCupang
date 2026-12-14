@@ -13,12 +13,10 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     public const ROLE_OWNER = 'owner';
-    public const ROLE_PENJUAL = 'penjual';
-    public const ROLE_PETERNAK = 'peternak';
+    public const ROLE_ADMIN = 'admin';
     public const ROLE_CUSTOMER = 'customer';
 
-    public const ROLES = [self::ROLE_OWNER, self::ROLE_PENJUAL, self::ROLE_PETERNAK, self::ROLE_CUSTOMER];
-    public const ROLES_STAF = [self::ROLE_OWNER, self::ROLE_PENJUAL, self::ROLE_PETERNAK];
+    public const ROLES = [self::ROLE_OWNER, self::ROLE_ADMIN, self::ROLE_CUSTOMER];
 
     public const STATUS_AKTIF = 'aktif';
     public const STATUS_MENUNGGU = 'menunggu';
@@ -53,12 +51,10 @@ class User extends Authenticatable
     {
         return match ($this->role) {
             self::ROLE_OWNER => route('owner.dashboard'),
-            self::ROLE_PENJUAL => route('penjual.dashboard'),
-            self::ROLE_PETERNAK => route('peternak.dashboard'),
+            self::ROLE_ADMIN => route('admin.dashboard'),
             default => route('katalog.index'),
         };
     }
 
-    public function stokIkans() { return $this->hasMany(StokIkan::class, 'peternak_id'); }
-    public function listings() { return $this->hasMany(Listing::class, 'penjual_id'); }
+    public function ikans() { return $this->hasMany(Ikan::class, 'admin_id'); }
 }

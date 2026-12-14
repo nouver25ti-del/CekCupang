@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Listing;
+use App\Models\Ikan;
 use App\Services\Keranjang;
 use Illuminate\Http\Request;
 
@@ -16,16 +16,16 @@ class KeranjangController extends Controller
         return view('keranjang.index', compact('baris', 'total'));
     }
 
-    public function update(Request $request, Listing $listing)
+    public function update(Request $request, Ikan $ikan)
     {
         $data = $request->validate(['qty' => ['required', 'integer', 'min:0', 'max:999']]);
 
         $cart = session('cart', []);
 
         if ($data['qty'] === 0) {
-            unset($cart[$listing->id]);
-        } elseif (isset($cart[$listing->id])) {
-            $cart[$listing->id] = min($data['qty'], $listing->jumlah);
+            unset($cart[$ikan->id]);
+        } elseif (isset($cart[$ikan->id])) {
+            $cart[$ikan->id] = min($data['qty'], $ikan->stok);
         }
 
         session(['cart' => $cart]);
@@ -33,10 +33,10 @@ class KeranjangController extends Controller
         return redirect()->route('keranjang.index')->with('status', 'Keranjang diperbarui.');
     }
 
-    public function destroy(Listing $listing)
+    public function destroy(Ikan $ikan)
     {
         $cart = session('cart', []);
-        unset($cart[$listing->id]);
+        unset($cart[$ikan->id]);
         session(['cart' => $cart]);
 
         return redirect()->route('keranjang.index')->with('status', 'Item dihapus dari keranjang.');

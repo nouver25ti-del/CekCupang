@@ -39,7 +39,14 @@
   <div class="jenis">
     @foreach ($jenis as $j)
       <article class="item jn">
-        <div class="pic">@include('katalog._ikan', ['warna' => $j['warna'], 'id' => $loop->index])</div>
+        @if ($j['foto_url'])
+          <figure class="pic foto">
+            <img src="{{ $j['foto_url'] }}" alt="Cupang {{ $j['nama'] }}" loading="lazy">
+            @if (! empty($j['kredit']))<figcaption class="kredit">{{ $j['kredit'] }}</figcaption>@endif
+          </figure>
+        @else
+          <div class="pic">@include('katalog._ikan', ['warna' => $j['warna'], 'id' => $loop->index])</div>
+        @endif
         <h3>{{ $j['nama'] }} <span class="badge {{ $j['tingkat'] === 'Mudah' ? 'ok' : ($j['tingkat'] === 'Sulit' ? 'rd' : '') }}">{{ $j['tingkat'] }}</span></h3>
         <p class="meta">{{ $j['ciri'] }}</p>
         <p class="tip">{{ $j['tips'] }}</p>

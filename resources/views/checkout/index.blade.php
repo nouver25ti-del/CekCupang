@@ -26,9 +26,9 @@
     <div class="box sum">
       <h3>Pesanan Anda</h3>
       @foreach ($grup as $penjualId => $items)
-        <div class="meta" style="margin-top:8px">Dari {{ $items->first()['listing']->penjual->name }}</div>
+        <div class="meta" style="margin-top:8px">Dari {{ $items->first()['ikan']->admin->name }}</div>
         @foreach ($items as $b)
-          <div class="line"><span>{{ $b['listing']->stokIkan->nama }} <span class="meta">× {{ $b['qty'] }}</span></span><span>Rp {{ number_format($b['subtotal'], 0, ',', '.') }}</span></div>
+          <div class="line"><span>{{ $b['ikan']->nama }} <span class="meta">× {{ $b['qty'] }}</span></span><span>Rp {{ number_format($b['subtotal'], 0, ',', '.') }}</span></div>
         @endforeach
       @endforeach
       <div class="line total"><span>Subtotal</span><span>Rp {{ number_format($baris->sum('subtotal'), 0, ',', '.') }}</span></div>

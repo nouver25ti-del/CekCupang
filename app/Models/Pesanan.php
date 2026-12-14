@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-/** Satu pesanan = satu penjual. Alur: menunggu_bayar > dibayar > dikemas > dikirim > selesai. */
+/** Satu pesanan = satu admin penjual (kolom penjual_id). Alur: menunggu_bayar > dibayar > dikemas > dikirim > selesai. */
 class Pesanan extends Model
 {
     public const ALUR = ['menunggu_bayar', 'dibayar', 'dikemas', 'dikirim', 'selesai'];

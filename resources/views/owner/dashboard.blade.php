@@ -7,10 +7,9 @@
 
 <div class="stats">
   <div><b>{{ $ringkas['pengguna'] }}</b><span>Pengguna</span></div>
-  <div><b>{{ $ringkas['penjual'] }}</b><span>Penjual</span></div>
-  <div><b>{{ $ringkas['peternak'] }}</b><span>Peternak</span></div>
-  <div><b>{{ $ringkas['stok'] }}</b><span>Stok peternak</span></div>
-  <div><b>{{ $ringkas['listing'] }}</b><span>Listing aktif</span></div>
+  <div><b>{{ $ringkas['admin'] }}</b><span>Admin</span></div>
+    <div><b>{{ $ringkas['stok'] }}</b><span>Total stok ikan</span></div>
+  <div><b>{{ $ringkas['ikan'] }}</b><span>Ikan tampil di toko</span></div>
   <div><b>{{ $ringkas['pesanan'] }}</b><span>Pesanan</span></div>
   <div><b>{{ $ringkas['klaim'] }}</b><span>Klaim terbuka</span></div>
   <div><b>Rp {{ number_format($ringkas['omzet'], 0, ',', '.') }}</b><span>Omzet (pesanan selesai)</span></div>

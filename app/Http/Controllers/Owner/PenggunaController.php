@@ -29,7 +29,7 @@ class PenggunaController extends Controller
     public function create()
     {
         return view('owner.pengguna.create', [
-            'pengguna' => new User(['role' => User::ROLE_PENJUAL, 'status' => User::STATUS_AKTIF]),
+            'pengguna' => new User(['role' => User::ROLE_ADMIN, 'status' => User::STATUS_AKTIF]),
         ]);
     }
 
@@ -93,8 +93,8 @@ class PenggunaController extends Controller
             return $this->kembali('Tidak bisa menghapus akun sendiri.');
         }
 
-        if ($pengguna->stokIkans()->exists() || $pengguna->listings()->exists()) {
-            return $this->kembali('Pengguna punya stok atau listing. Blokir saja, jangan dihapus.');
+        if ($pengguna->ikans()->exists()) {
+            return $this->kembali('Admin ini masih punya data ikan. Blokir saja, jangan dihapus.');
         }
 
         $pengguna->delete();

@@ -17,7 +17,7 @@
         <div class="note">Transfer <b>Rp {{ number_format($pesanan->total, 0, ',', '.') }}</b> ke <b>BRI 1234-5678-9012</b> a.n. CekCupang, lalu unggah bukti transfer.</div>
         @if ($pesanan->bukti_bayar)
           <img class="bukti" src="{{ asset('uploads/bukti/'.$pesanan->bukti_bayar) }}" alt="Bukti bayar">
-          <p class="hint">Bukti terkirim. Menunggu verifikasi penjual. Anda bisa mengunggah ulang jika salah.</p>
+          <p class="hint">Bukti terkirim. Menunggu verifikasi admin. Anda bisa mengunggah ulang jika salah.</p>
         @endif
         <form method="POST" action="{{ route('pesanan.bayar', $pesanan) }}" enctype="multipart/form-data">@csrf
           <input type="file" name="bukti" accept="image/png,image/jpeg,image/webp" required>
@@ -62,7 +62,7 @@
 
       @if (in_array($pesanan->status, ['dibayar', 'dikemas']))
         <h3>Sedang diproses</h3>
-        <div class="note">Penjual sedang {{ $pesanan->status === 'dibayar' ? 'menyiapkan' : 'mengemas' }} ikan Anda.</div>
+        <div class="note">Toko sedang {{ $pesanan->status === 'dibayar' ? 'menyiapkan' : 'mengemas' }} ikan Anda.</div>
       @endif
 
       @if ($pesanan->status === 'batal')

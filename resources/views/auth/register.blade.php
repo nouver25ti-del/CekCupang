@@ -6,18 +6,10 @@
 <main class="formpage">
   <a class="authlogo" href="{{ route('katalog.index') }}">@include('partials.logo')</a>
   <h1>Buat akun</h1>
-  <p class="hint">Penjual dan peternak aktif setelah diverifikasi owner.</p>
+  <p class="hint">Daftar sebagai pembeli untuk mulai berbelanja.</p>
 
   <form method="POST" action="{{ route('register') }}">
     @csrf
-    <label for="sebagai">Daftar sebagai</label>
-    <select id="sebagai" name="sebagai">
-      @foreach (['customer' => 'Pembeli', 'penjual' => 'Penjual', 'peternak' => 'Peternak'] as $v => $t)
-        <option value="{{ $v }}" @selected(old('sebagai', 'customer') === $v)>{{ $t }}</option>
-      @endforeach
-    </select>
-    @error('sebagai')<p class="err">{{ $message }}</p>@enderror
-
     <label for="name">Nama lengkap</label>
     <input id="name" name="name" value="{{ old('name') }}" autocomplete="name" required>
     @error('name')<p class="err">{{ $message }}</p>@enderror

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Listing;
+use App\Models\Ikan;
 use App\Models\Pesanan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -54,7 +54,7 @@ class PesananController extends Controller
 
         $pesanan->update(['bukti_bayar' => $nama]);
 
-        return $this->kembali($pesanan, 'Bukti terkirim. Penjual akan memverifikasi pembayaran.');
+        return $this->kembali($pesanan, 'Bukti terkirim. Admin akan memverifikasi pembayaran.');
     }
 
     public function terima(Request $request, Pesanan $pesanan)
@@ -100,8 +100,8 @@ class PesananController extends Controller
             }
 
             foreach ($p->items as $item) {
-                if ($item->listing_id) {
-                    Listing::whereKey($item->listing_id)->increment('jumlah', $item->jumlah);
+                if ($item->ikan_id) {
+                    Ikan::whereKey($item->ikan_id)->increment('stok', $item->jumlah);
                 }
             }
             $p->update(['status' => 'batal']);

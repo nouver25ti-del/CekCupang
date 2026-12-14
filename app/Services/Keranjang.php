@@ -2,31 +2,31 @@
 
 namespace App\Services;
 
-use App\Models\Listing;
+use App\Models\Ikan;
 use Illuminate\Support\Collection;
 
-/** Keranjang disimpan di session: [listing_id => jumlah]. */
+/** Keranjang disimpan di session: [ikan_id => jumlah]. */
 class Keranjang
 {
-    /** @return Collection<int, array{listing: Listing, qty: int, subtotal: int}> */
+    /** @return Collection<int, array{ikan: Ikan, qty: int, subtotal: int}> */
     public static function baris(): Collection
     {
         $cart = session('cart', []);
 
-        $listings = Listing::with(['stokIkan', 'penjual'])
+        $ikans = Ikan::with('admin')
             ->whereIn('id', array_keys($cart))
             ->where('aktif', true)
-            ->where('jumlah', '>', 0)
+            ->where('stok', '>', 0)
             ->get();
 
-        $baris = $listings->map(function (Listing $l) use ($cart) {
-            $qty = min((int) $cart[$l->id], $l->jumlah);
+        $baris = $ikans->map(function (Ikan $i) use ($cart) {
+            $qty = min((int) $cart[$i->id], $i->stok);
 
-            return ['listing' => $l, 'qty' => $qty, 'subtotal' => $qty * $l->harga_jual];
+            return ['ikan' => $i, 'qty' => $qty, 'subtotal' => $qty * $i->harga];
         });
 
         // Bersihkan item yang sudah tidak tersedia, dan sesuaikan jumlah dengan stok.
-        session(['cart' => $baris->mapWithKeys(fn ($b) => [$b['listing']->id => $b['qty']])->all()]);
+        session(['cart' => $baris->mapWithKeys(fn ($b) => [$b['ikan']->id => $b['qty']])->all()]);
 
         return $baris->values();
     }

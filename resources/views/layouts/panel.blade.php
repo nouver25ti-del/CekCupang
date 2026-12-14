@@ -1,16 +1,15 @@
 @php
   $u = auth()->user();
   $menu = match ($u->role) {
-    'owner'    => [['Dashboard', 'owner.dashboard', 'owner.dashboard'], ['Pengguna', 'owner.pengguna.index', 'owner.pengguna.*'], ['Pesanan', 'owner.pesanan.index', 'owner.pesanan.*']],
-    'peternak' => [['Dashboard', 'peternak.dashboard', 'peternak.dashboard'], ['Stok ikan', 'peternak.stok.index', 'peternak.stok.*']],
-    'penjual'  => [['Dashboard', 'penjual.dashboard', 'penjual.dashboard'], ['Listing ikan', 'penjual.listing.index', 'penjual.listing.*'], ['Pesanan masuk', 'penjual.pesanan.index', 'penjual.pesanan.*']],
+    'owner' => [['Dashboard', 'owner.dashboard', 'owner.dashboard'], ['Pengguna', 'owner.pengguna.index', 'owner.pengguna.*'], ['Pesanan', 'owner.pesanan.index', 'owner.pesanan.*'], ['Laporan', 'owner.laporan.index', 'owner.laporan.*']],
+    'admin' => [['Dashboard', 'admin.dashboard', 'admin.dashboard'], ['Ikan dan stok', 'admin.ikan.index', 'admin.ikan.*'], ['Penjualan', 'admin.pesanan.index', 'admin.pesanan.*']],
   };
   $badge = [];
   if ($u->isOwner()) {
     $badge['owner.pengguna.index'] = \App\Models\User::where('status', 'menunggu')->count();
     $badge['owner.pesanan.index'] = \App\Models\Pesanan::where('status', 'klaim')->count();
-  } elseif ($u->role === 'penjual') {
-    $badge['penjual.pesanan.index'] = \App\Models\Pesanan::where('penjual_id', $u->id)->whereIn('status', ['menunggu_bayar', 'dibayar', 'dikemas'])->count();
+  } elseif ($u->role === 'admin') {
+    $badge['admin.pesanan.index'] = \App\Models\Pesanan::where('penjual_id', $u->id)->whereIn('status', ['menunggu_bayar', 'dibayar', 'dikemas'])->count();
   }
 @endphp
 <!DOCTYPE html>

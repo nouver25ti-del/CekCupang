@@ -11,10 +11,9 @@ class UserSeeder extends Seeder
     {
         // GANTI kata sandi ini sebelum aplikasi dipakai di server sungguhan.
         $akun = [
-            ['Owner CekCupang',  'owner@cekcupang.test',     User::ROLE_OWNER,    'owner12345'],
-            ['Rizky Penjual',    'penjual@cekcupang.test',   User::ROLE_PENJUAL,  'penjual123'],
-            ['Pak Harun',        'peternak@cekcupang.test',  User::ROLE_PETERNAK, 'peternak123'],
-            ['Pelanggan Demo',   'pelanggan@cekcupang.test', User::ROLE_CUSTOMER, 'pelanggan123'],
+            ['Owner CekCupang', 'owner@cekcupang.test',     User::ROLE_OWNER,    'owner12345'],
+            ['Admin CekCupang', 'admin@cekcupang.test',     User::ROLE_ADMIN,    'admin12345'],
+            ['Pelanggan Demo',  'pelanggan@cekcupang.test', User::ROLE_CUSTOMER, 'pelanggan123'],
         ];
 
         foreach ($akun as [$name, $email, $role, $password]) {
